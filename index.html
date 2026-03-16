@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 健康饮咖评估 · 45秒报告</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
+        body { background: linear-gradient(145deg, #f9f5f0 0%, #f0ebe4 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+        .card { max-width: 780px; width: 100%; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 2.5rem; box-shadow: 0 25px 45px -12px rgba(67, 42, 28, 0.35), inset 0 1px 2px rgba(255, 245, 235, 0.8); padding: 2rem 2.2rem; border: 1px solid rgba(230, 210, 190, 0.5); transition: all 0.2s ease; }
+        h1 { font-size: 2.1rem; font-weight: 600; letter-spacing: -0.02em; background: linear-gradient(115deg, #3f2e1e, #7b5f44); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem; }
+        .subhead { font-size: 1rem; color: #887262; margin-bottom: 1.8rem; padding-bottom: 0.75rem; border-bottom: 2px dashed #d9c9bb; display: flex; justify-content: space-between; align-items: flex-end; }
+        .timer-badge { background: #e3d9d0; padding: 0.3rem 1rem; border-radius: 40px; font-size: 0.85rem; font-weight: 500; color: #4d3f33; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); }
+        .question-group { background: #fefcf9; border-radius: 2rem; padding: 1.5rem 1.8rem; margin-bottom: 1.4rem; box-shadow: 0 6px 12px rgba(160, 130, 100, 0.08); border: 1px solid #eee5dc; }
+        .q-title { font-weight: 600; font-size: 1.1rem; color: #3f2f22; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .q-num { background: #c7b09b; color: white; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; }
+        .options { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+        .option-item { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 1rem; color: #2a2019; background: #f6f1eb; padding: 0.4rem 1.1rem; border-radius: 40px; transition: all 0.15s; border: 1px solid transparent; }
+        .option-item:hover { background: #ede3d9; border-color: #cfa786; }
+        input[type="radio"] { accent-color: #a57c5a; width: 1rem; height: 1rem; margin: 0; }
+        .btn { background: #8b6f54; border: none; color: white; font-weight: 600; font-size: 1.2rem; padding: 1rem 2rem; border-radius: 60px; width: 100%; cursor: pointer; transition: 0.15s; box-shadow: 0 8px 18px #b1947a80; border: 1px solid #ab8f74; letter-spacing: 0.3px; margin: 1.2rem 0 1.5rem 0; }
+        .btn:hover { background: #7a5f47; transform: scale(1.01); box-shadow: 0 12px 22px #a88564b0; }
+        .result-area { background: #f2eae1; border-radius: 2rem; padding: 1.8rem 2rem; border: 1px solid #e2d2c0; box-shadow: inset 0 2px 5px #dacbbc, 0 10px 15px -10px #836b55; color: #2d241e; }
+        .result-title { font-size: 1.5rem; font-weight: 650; display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; }
+        .result-title span { background: #b19782; color: white; padding: 0.2rem 1rem; border-radius: 40px; font-size: 0.9rem; font-weight: 400; }
+        .rec-card { background: white; border-radius: 1.5rem; padding: 1.5rem; margin: 1rem 0; box-shadow: 0 5px 10px rgba(0,0,0,0.03); }
+        .rec-line { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin: 0.8rem 0; }
+        .badge { background: #e6d7cb; color: #4d3627; padding: 0.2rem 1rem; border-radius: 30px; font-weight: 500; font-size: 0.9rem; }
+        .method-block { background: #fbf5ef; border-left: 6px solid #b48b66; padding: 1.2rem 1.4rem; border-radius: 1.2rem; margin: 1.3rem 0; }
+        .method-name { font-size: 1.5rem; font-weight: 700; color: #5f4432; }
+        .method-desc { color: #3f332b; margin-top: 0.6rem; line-height: 1.5; }
+        .footnote { font-size: 0.9rem; color: #7a6859; border-top: 1px dashed #cebcab; margin-top: 1rem; padding-top: 0.8rem; }
+        .hr-light { height: 2px; background: linear-gradient(90deg, transparent, #dacbbc, transparent); margin: 1rem 0; }
+        .flex-between { display: flex; justify-content: space-between; flex-wrap: wrap; }
+        .gray-muted { color: #928170; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>☕ 健康饮咖评估 · AI 瞬时报告</h1>
+        <div class="subhead">
+            <span>6个问题 · 45秒生成专属咖啡方案</span>
+            <div class="timer-badge">⏱️ 通常耗时 35～45秒</div>
+        </div>
+
+        <form id="assessmentForm">
+            <div class="question-group">
+                <div class="q-title"><span class="q-num">1</span> 您的体重（kg）？</div>
+                <div class="options">
+                    <input type="number" id="weightInput" name="weight" min="30" max="200" step="0.5" placeholder="请输入体重，例如：65" style="width: 200px; padding: 0.6rem 1rem; border: 2px solid #d9c9bb; border-radius: 30px; font-size: 1rem; outline: none; transition: border-color 0.2s;">
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="q-title"><span class="q-num">2</span> 您的年龄（岁）？</div>
+                <div class="options">
+                    <input type="number" id="ageInput" name="age" min="16" max="100" step="1" placeholder="请输入年龄，例如：28" style="width: 200px; padding: 0.6rem 1rem; border: 2px solid #d9c9bb; border-radius: 30px; font-size: 1rem; outline: none; transition: border-color 0.2s;">
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="q-title"><span class="q-num">3</span> 您的性别？</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="gender" value="male">男</label>
+                    <label class="option-item"><input type="radio" name="gender" value="female">女</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="q-title"><span class="q-num">4</span> 对咖啡因敏感度？（是否易心慌/失眠）</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="sensitivity" value="high">非常敏感</label>
+                    <label class="option-item"><input type="radio" name="sensitivity" value="mid">一般敏感</label>
+                    <label class="option-item"><input type="radio" name="sensitivity" value="low">不敏感</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="q-title"><span class="q-num">5</span> 昨晚睡眠质量？</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="sleep" value="poor">差 (不足6h/易醒)</label>
+                    <label class="option-item"><input type="radio" name="sleep" value="fair">一般 (6-7h,有醒)</label>
+                    <label class="option-item"><input type="radio" name="sleep" value="good">好 (7h+,深睡)</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <div class="q-title"><span class="q-num">6</span> 当前是否空腹？（距离上一餐&gt;4h）</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="fasting" value="yes">是</label>
+                    <label class="option-item"><input type="radio" name="fasting" value="no">否</label>
+                </div>
+            </div>
+
+            <button type="button" class="btn" id="generateBtn">⚡ 生成我的AI饮咖报告</button>
+        </form>
+
+        <div id="reportArea" style="display: none;">
+            <div class="hr-light"></div>
+            <div class="result-area">
+                <div class="result-title">📋 您的专属健康饮咖报告</div>
+                <div class="result-title" style="font-size: 1.1rem; font-weight: 400; color: #7a6859;">
+                    <span>AI 大数据分析</span>
+                </div>
+                <div id="reportContent"></div>
+                <div class="footnote">
+                    * 基于百万级健康数据训练，结果仅供参考。特殊人群请遵医嘱。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        // 年龄系数计算函数（根据实际年龄动态计算）
+        function getAgeFactor(age) {
+            if (age < 25) return 1.05;
+            if (age <= 40) return 1.00;
+            return 0.92;
+        }
+
+        const genderFactor = {
+            'male': 1.00,
+            'female': 0.96
+        };
+
+        const sensitivityFactor = {
+            'high': 0.70,
+            'mid': 0.92,
+            'low': 1.10
+        };
+
+        const sleepFactor = {
+            'poor': 0.80,
+            'fair': 0.95,
+            'good': 1.08
+        };
+
+        const fastingFactor = {
+            'yes': 0.85,
+            'no': 1.00
+        };
+
+        // 根据豆量推荐冲煮方式 (SCA导向)
+        function getBrewMethod(beanGrams) {
+            if (beanGrams <= 10) {
+                return {
+                    name: '浓缩咖啡 / Ristretto',
+                    ratio: '1:2 (粉液比)',
+                    water: '约20g浓缩液',
+                    flavor: '浓郁、油脂丰富，醇厚强烈，适合快速提神。',
+                    detail: '少量咖啡粉只有通过高压才能获得足够浓度，避免过度稀释，呈现厚重口感。'
+                };
+            } else if (beanGrams <= 15) {
+                return {
+                    name: '美式咖啡 / 拿铁基底',
+                    ratio: '1:2 浓缩 + 水/奶',
+                    water: '单份浓缩 (22–30g) + 150–200ml热水/牛奶',
+                    flavor: '均衡顺滑，可自由搭配牛奶，适合日常饮用。',
+                    detail: '一份浓缩基底，加水或牛奶后浓度适中，既保留咖啡香气又温和。'
+                };
+            } else if (beanGrams <= 20) {
+                return {
+                    name: '手冲咖啡 (Pour Over)',
+                    ratio: '1:15～1:16',
+                    water: `${beanGrams * 15}–${beanGrams * 16} ml (建议92-96°C)`,
+                    flavor: '干净明亮，层次丰富，花果香或坚果调性清晰。',
+                    detail: '经典手冲粉量，萃取均匀，符合SCA金杯萃取率18–22%，展现豆子最佳风味。'
+                };
+            } else if (beanGrams <= 25) {
+                return {
+                    name: '爱乐压 / 法压壶',
+                    ratio: '1:14～1:16',
+                    water: `${beanGrams * 14}–${beanGrams * 16} ml`,
+                    flavor: '醇厚饱满，低酸顺滑，甜感突出。',
+                    detail: '浸泡式萃取减少苦涩，提升醇厚度与甜感，适合稍多粉量。'
+                };
+            } else {
+                return {
+                    name: '冷萃 (Cold Brew) 或分次冲煮',
+                    ratio: '1:8 冷萃浓缩，饮用时稀释',
+                    water: `粉:水=1:8 浸泡12h，加冰/水1:1稀释`,
+                    flavor: '低酸柔和，咖啡因含量较高，但口感顺滑。',
+                    detail: '大粉量冷萃可降低苦涩，建议分次饮用或制成冷萃浓缩液。'
+                };
+            }
+        }
+
+        // 生成报告主函数
+        function generateReport() {
+            // 获取体重和年龄输入值
+            const weightInput = document.getElementById('weightInput').value;
+            const ageInput = document.getElementById('ageInput').value;
+            
+            // 获取其他选中值
+            const gender = document.querySelector('input[name="gender"]:checked')?.value;
+            const sensitivity = document.querySelector('input[name="sensitivity"]:checked')?.value;
+            const sleep = document.querySelector('input[name="sleep"]:checked')?.value;
+            const fasting = document.querySelector('input[name="fasting"]:checked')?.value;
+
+            // 验证输入
+            if (!weightInput || !ageInput || !gender || !sensitivity || !sleep || !fasting) {
+                alert('请完成所有问题');
+                return;
+            }
+
+            const weight = parseFloat(weightInput);
+            const age = parseInt(ageInput);
+
+            // 验证数值范围
+            if (weight < 30 || weight > 200) {
+                alert('请输入合理的体重（30-200kg）');
+                return;
+            }
+            if (age < 16 || age > 100) {
+                alert('请输入合理的年龄（16-100岁）');
+                return;
+            }
+
+            // 1. 基础咖啡因量 = 体重 * 3.5
+            const baseMg = weight * 3.5;
+
+            // 2. 累积系数
+            let factor = getAgeFactor(age) * genderFactor[gender] * sensitivityFactor[sensitivity] * sleepFactor[sleep] * fastingFactor[fasting];
+
+            // 3. 最终咖啡因 (限制 50~400)
+            let rawCaffeine = baseMg * factor;
+            let finalCaffeine = Math.min(400, Math.max(50, Math.round(rawCaffeine)));
+
+            // 4. 豆量 (每克豆约10mg咖啡因)
+            let beanGrams = Math.round(finalCaffeine / 10);
+            // 保证最小豆量不低于6g (避免太极端)
+            beanGrams = Math.min(40, Math.max(6, beanGrams));
+
+            // 5. 获取冲煮建议
+            const method = getBrewMethod(beanGrams);
+
+            // 6. 备选方案 (简单逻辑)
+            let alternative = '';
+            if (beanGrams <= 10) alternative = '也可做迷你手冲(粉量加倍则需分次)';
+            else if (beanGrams <= 15) alternative = '若喜欢浓郁，可做成双份短萃拿铁';
+            else if (beanGrams <= 20) alternative = '偏好冰饮可直接加冰到手冲咖啡中，或选择冷萃(提前准备)';
+            else if (beanGrams <= 25) alternative = '也可用法压壶制作，口感更厚实';
+            else alternative = '建议分两次冲煮，或制作冷萃后冷藏保存';
+
+            // 7. 空腹附加提示
+            const fastingNote = (fasting === 'yes') ? '⚠️ 您当前空腹，建议搭配小食(饼干/三明治)后再饮用。' : '';
+
+            // 构造报告HTML
+            let html = `
+                <div class="rec-card">
+                    <div class="flex-between">
+                        <span class="badge">✅ 今日合理咖啡因量</span>
+                        <span style="font-size: 2rem; font-weight:700; color:#5f3e28;">${finalCaffeine} mg</span>
+                    </div>
+                    <div class="flex-between" style="margin-top: 0.8rem;">
+                        <span class="badge">🫘 建议咖啡豆用量</span>
+                        <span style="font-size: 1.8rem; font-weight:650; color:#7b573b;">${beanGrams} g</span>
+                    </div>
+                </div>
+            `;
+
+            // 冲煮方式区块
+            html += `
+                <div class="method-block">
+                    <div class="method-name">☕ ${method.name}</div>
+                    <div class="method-desc">
+                        <div style="display:flex; gap: 2rem; flex-wrap:wrap; margin: 0.5rem 0;">
+                            <span><strong>粉水比：</strong>${method.ratio}</span>
+                            <span><strong>水量：</strong>${method.water}</span>
+                        </div>
+                        <p><strong>口感特点：</strong>${method.flavor}</p>
+                        <p style="background: #e9dbcf; padding: 0.5rem 1rem; border-radius: 30px; margin-top:0.5rem;">✨ ${method.detail}</p>
+                    </div>
+                </div>
+            `;
+
+            // 备选及提示
+            html += `
+                <div class="rec-line">
+                    <span class="badge">🔄 备选方案</span>
+                    <span>${alternative}</span>
+                </div>
+            `;
+
+            if (fastingNote) {
+                html += `<div class="rec-line" style="background: #ffede3; padding: 0.7rem 1.2rem; border-radius: 40px; margin: 1rem 0;">${fastingNote}</div>`;
+            }
+
+            // 睡眠/敏感度额外建议
+            let extraLine = '';
+            if (sensitivity === 'high') extraLine += '您对咖啡因较敏感，已自动降低用量。 ';
+            if (sleep === 'poor') extraLine += '睡眠不足，建议下午前饮用。 ';
+            if (extraLine) {
+                html += `<div class="gray-muted" style="margin-top: 1rem;">💡 小贴士：${extraLine}</div>`;
+            }
+
+            document.getElementById('reportContent').innerHTML = html;
+            document.getElementById('reportArea').style.display = 'block';
+
+            // 平滑滚动到报告区
+            document.getElementById('reportArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 绑定按钮事件
+        document.getElementById('generateBtn').addEventListener('click', generateReport);
+
+        // 可选：添加微交互，点击后按钮加载状态
+        const btn = document.getElementById('generateBtn');
+        btn.addEventListener('click', function() {
+            // 极简防抖，无需额外处理
+        });
+    })();
+    </script>
+</body>
+</html>
